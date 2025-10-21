@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zener Cards ESP Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-black text-white p-4 sm:p-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-6 sm:mb-8">
+                <h1 class="text-3xl sm:text-5xl font-bold mb-2">Zener Cards ESP Test</h1>
+                <p class="text-base sm:text-xl text-gray-400">Test your extrasensory perception abilities</p>
+            </div>
+
+            <div class="bg-white/5 backdrop-blur-md rounded-2xl p-4 sm:p-8 mb-4 sm:mb-6 border border-gray-800">
+                <div class="flex justify-around text-center mb-4 sm:mb-6">
+                    <div>
+                        <div class="text-2xl sm:text-4xl font-bold" id="correct-score">0</div>
+                        <div class="text-xs sm:text-sm text-gray-400">Correct</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-4xl font-bold" id="total-score">0</div>
+                        <div class="text-xs sm:text-sm text-gray-400">Total</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-4xl font-bold" id="percentage-score">0%</div>
+                        <div class="text-xs sm:text-sm text-gray-400">Accuracy</div>
+                    </div>
+                </div>
+                <div id="chance-comparison" class="text-center text-xs sm:text-sm text-gray-400 mb-4 hidden">
+                    Expected by chance: 20% | Your score: <span id="your-score">0</span>%
+                </div>
+            </div>
+
+            <div class="bg-white/5 backdrop-blur-md rounded-2xl p-4 sm:p-8 mb-4 sm:mb-6 border border-gray-800">
+                <div id="start-screen" class="text-center">
+                    <h2 class="text-xl sm:text-2xl mb-3 sm:mb-4">How to Play</h2>
+                    <p class="mb-3 sm:mb-4 text-sm sm:text-base text-gray-400">
+                        A card will be randomly selected. Try to guess which symbol is on the card using your intuition or ESP abilities.
+                    </p>
+                    <div class="mb-4 sm:mb-6 bg-white/5 rounded-lg p-3 sm:p-4 border border-gray-800">
+                        <label class="flex items-center justify-center gap-2 sm:gap-3 cursor-pointer">
+                            <input type="checkbox" id="two-player-mode" class="w-4 h-4 sm:w-5 sm:h-5">
+                            <span class="text-xs sm:text-base text-gray-300">
+                                Two-player mode: Show card to sender
+                            </span>
+                        </label>
+                    </div>
+                    <button onclick="startRound()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-6 sm:py-4 sm:px-8 rounded-lg text-lg sm:text-xl transition">
+                        Draw Card
+                    </button>
+                </div>
+
+                <div id="game-screen" class="text-center hidden">
+                    <div class="mb-6 sm:mb-8">
+                        <h2 class="text-xl sm:text-2xl mb-3 sm:mb-4" id="game-title">What symbol is on this card?</h2>
+                        
+                        <div id="result-view" class="hidden">
+                            <div class="flex flex-row justify-center gap-2 xs:gap-4 sm:gap-8 items-center">
+                                <div>
+                                    <div class="text-xs sm:text-sm mb-2 text-gray-400">Your Guess</div>
+                                    <div id="guess-card" class="flex justify-center"></div>
+                                </div>
+                                <div class="text-3xl xs:text-4xl sm:text-6xl" id="result-icon"></div>
+                                <div>
+                                    <div class="text-xs sm:text-sm mb-2 text-gray-400">The Card</div>
+                                    <div id="actual-card" class="flex justify-center"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="guessing-view">
+                            <div id="sender-view" class="mb-4 sm:mb-6 hidden">
+                                <div class="text-gray-400 text-xs sm:text-sm mb-2">👁️ SENDER VIEW - Focus and transmit</div>
+                                <div class="flex justify-center" id="sender-card"></div>
+                            </div>
+                            
+                            <div id="hidden-card" class="flex justify-center mb-4 sm:mb-6">
+                                <div class="w-28 h-40 xs:w-36 xs:h-48 sm:w-48 sm:h-64 bg-gradient-to-br from-slate-700 to-gray-900 rounded-lg flex items-center justify-center text-3xl xs:text-4xl sm:text-6xl border-2 border-gray-700">
+                                    ?
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="guess-buttons" class="flex justify-center gap-2.5 sm:gap-4.5 flex-wrap px-2">
+                        <button onclick="makeGuess('circle')" class="bg-slate-400 hover:bg-slate-300 p-2 sm:p-4 rounded-lg transition border border-gray-300">
+                            <div class="zener-card-small" data-symbol="circle"></div>
+                        </button>
+                        <button onclick="makeGuess('plus')" class="bg-slate-400 hover:bg-slate-300 p-2 sm:p-4 rounded-lg transition border border-gray-300">
+                            <div class="zener-card-small" data-symbol="plus"></div>
+                        </button>
+                        <button onclick="makeGuess('waves')" class="bg-slate-400 hover:bg-slate-300 p-2 sm:p-4 rounded-lg transition border border-gray-300">
+                            <div class="zener-card-small" data-symbol="waves"></div>
+                        </button>
+                        <button onclick="makeGuess('square')" class="bg-slate-400 hover:bg-slate-300 p-2 sm:p-4 rounded-lg transition border border-gray-300">
+                            <div class="zener-card-small" data-symbol="square"></div>
+                        </button>
+                        <button onclick="makeGuess('star')" class="bg-slate-400 hover:bg-slate-300 p-2 sm:p-4 rounded-lg transition border border-gray-300">
+                            <div class="zener-card-small" data-symbol="star"></div>
+                        </button>
+                    </div>
+
+                    <div id="next-buttons" class="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 hidden px-4">
+                        <button onclick="startRound()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-6 rounded-lg transition w-full sm:w-auto">
+                            Next Card
+                        </button>
+                        <button onclick="resetGame()" class="bg-red-900 hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg transition w-full sm:w-auto">
+                            Reset Game
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/5 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-gray-800">
+                <h3 class="text-lg sm:text-xl font-bold mb-2 sm:mb-3">About Zener Cards</h3>
+                <p class="text-xs sm:text-sm text-gray-400">
+                    Zener cards were designed in the 1930s by psychologist Karl Zener for ESP research. 
+                    A standard deck contains 25 cards with five symbols: circle, plus/cross, waves, square, and star. 
+                    Random chance would yield 20% accuracy, so scores significantly above this threshold were considered evidence of ESP.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const symbols = ['circle', 'plus', 'waves', 'square', 'star'];
+        let currentCard = null;
+        let userGuess = null;
+        let score = { correct: 0, total: 0 };
+
+        function createZenerCard(symbol, size = 'large') {
+            const card = document.createElement('div');
+            const sizeClass = size === 'large' ? 'w-28 h-40 xs:w-36 xs:h-48 sm:w-48 sm:h-64' : 'w-18 h-22';
+            const iconSize = size === 'large' ? (window.innerWidth < 400 ? 75 : window.innerWidth < 640 ? 90 : 120) : 26;
+            const strokeWidth = size === 'large' ? '3' : '4';
+            card.className = `${sizeClass} bg-white border-2 sm:border-4 border-gray-800 rounded-lg flex items-center justify-center`;
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', iconSize);
+            svg.setAttribute('height', iconSize);
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'black');
+            svg.setAttribute('stroke-width', strokeWidth);
+
+            switch(symbol) {
+                case 'circle':
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', '50');
+                    circle.setAttribute('cy', '50');
+                    circle.setAttribute('r', '35');
+                    svg.appendChild(circle);
+                    break;
+                case 'plus':
+                    const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line1.setAttribute('x1', '50');
+                    line1.setAttribute('y1', '15');
+                    line1.setAttribute('x2', '50');
+                    line1.setAttribute('y2', '85');
+                    svg.appendChild(line1);
+                    const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line2.setAttribute('x1', '15');
+                    line2.setAttribute('y1', '50');
+                    line2.setAttribute('x2', '85');
+                    line2.setAttribute('y2', '50');
+                    svg.appendChild(line2);
+                    break;
+                case 'waves':
+                    const wave1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    wave1.setAttribute('d', 'M 10 40 Q 20 25, 30 40 T 50 40 T 70 40 T 90 40');
+                    wave1.setAttribute('stroke-width', size === 'large' ? '4' : '5');
+                    svg.appendChild(wave1);
+                    const wave2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    wave2.setAttribute('d', 'M 10 60 Q 20 45, 30 60 T 50 60 T 70 60 T 90 60');
+                    wave2.setAttribute('stroke-width', size === 'large' ? '4' : '5');
+                    svg.appendChild(wave2);
+                    break;
+                case 'square':
+                    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    rect.setAttribute('x', '20');
+                    rect.setAttribute('y', '20');
+                    rect.setAttribute('width', '60');
+                    rect.setAttribute('height', '60');
+                    svg.appendChild(rect);
+                    break;
+                case 'star':
+                    const star = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    star.setAttribute('d', 'M 50 15 L 61 45 L 92 45 L 68 63 L 78 93 L 50 75 L 22 93 L 32 63 L 8 45 L 39 45 Z');
+                    svg.appendChild(star);
+                    break;
+            }
+
+            card.appendChild(svg);
+            return card;
+        }
+
+        function startRound() {
+            currentCard = symbols[Math.floor(Math.random() * symbols.length)];
+            userGuess = null;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('guessing-view').classList.remove('hidden');
+            document.getElementById('guess-buttons').classList.remove('hidden');
+            document.getElementById('next-buttons').classList.add('hidden');
+            document.getElementById('game-title').textContent = 'What symbol is on this card?';
+
+            const twoPlayerMode = document.getElementById('two-player-mode').checked;
+            if (twoPlayerMode) {
+                document.getElementById('sender-view').classList.remove('hidden');
+                document.getElementById('hidden-card').classList.add('hidden');
+                document.getElementById('sender-card').innerHTML = '';
+                document.getElementById('sender-card').appendChild(createZenerCard(currentCard));
+            } else {
+                document.getElementById('sender-view').classList.add('hidden');
+                document.getElementById('hidden-card').classList.remove('hidden');
+            }
+        }
+
+        function makeGuess(symbol) {
+            userGuess = symbol;
+            const isCorrect = symbol === currentCard;
+            
+            score.correct += isCorrect ? 1 : 0;
+            score.total += 1;
+            
+            updateScore();
+            showResult(isCorrect);
+        }
+
+        function showResult(isCorrect) {
+            document.getElementById('game-title').textContent = 'Result';
+            document.getElementById('guessing-view').classList.add('hidden');
+            document.getElementById('guess-buttons').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('next-buttons').classList.remove('hidden');
+            
+            document.getElementById('guess-card').innerHTML = '';
+            document.getElementById('guess-card').appendChild(createZenerCard(userGuess));
+            document.getElementById('actual-card').innerHTML = '';
+            document.getElementById('actual-card').appendChild(createZenerCard(currentCard));
+            document.getElementById('result-icon').textContent = isCorrect ? '✓' : '✗';
+        }
+
+        function updateScore() {
+            const percentage = score.total === 0 ? 0 : Math.round((score.correct / score.total) * 100);
+            document.getElementById('correct-score').textContent = score.correct;
+            document.getElementById('total-score').textContent = score.total;
+            document.getElementById('percentage-score').textContent = percentage + '%';
+            document.getElementById('your-score').textContent = percentage;
+            
+            if (score.total > 0) {
+                document.getElementById('chance-comparison').classList.remove('hidden');
+            }
+        }
+
+        function resetGame() {
+            score = { correct: 0, total: 0 };
+            updateScore();
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('chance-comparison').classList.add('hidden');
+            document.getElementById('two-player-mode').checked = false;
+        }
+
+        // Initialize small cards
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.zener-card-small').forEach(el => {
+                const symbol = el.dataset.symbol;
+                el.appendChild(createZenerCard(symbol, 'small').firstChild);
+            });
+        });
+    </script>
+</body>
+</html>
